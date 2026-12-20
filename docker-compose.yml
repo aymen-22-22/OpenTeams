@@ -77,6 +77,18 @@ services:
     build: ./frontend
     restart: unless-stopped
 
+  livekit:
+    # Video calls (optional): add COMPOSE_PROFILES=calls and the LIVEKIT_* keys to .env.
+    image: livekit/livekit-server:v1.13.11
+    profiles: [calls]
+    command: --config /etc/livekit.yaml
+    environment:
+      LIVEKIT_KEYS: "${LIVEKIT_API_KEY:-}: ${LIVEKIT_API_SECRET:-}"
+    volumes: [./livekit.yaml:/etc/livekit.yaml:ro]
+    # Audio and video go straight here, not through the web proxy: forward both on the router.
+    ports: ["7881:7881/tcp", "7882:7882/udp"]
+    restart: unless-stopped
+
   caddy:
     image: caddy:2-alpine
     environment:

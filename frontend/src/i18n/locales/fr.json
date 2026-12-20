@@ -674,5 +674,21 @@
       "removeHtml": "Retirer le HTML",
       "htmlInvalid": "HTML refusé : il doit contenir {{link}} et ne pas contenir de <script> (100 000 caractères max)."
     }
+  },
+  "calls": {
+    "start": "Appel vidéo",
+    "join_one": "Rejoindre l'appel ({{count}})",
+    "join_other": "Rejoindre l'appel ({{count}})",
+    "failed": "Impossible de rejoindre l'appel.",
+    "title": "Appel : {{name}}",
+    "controls": "Commandes de l'appel",
+    "mic": "Micro",
+    "camera": "Caméra",
+    "share": "Partager l'écran",
+    "leave": "Quitter",
+    "alone": "Vous êtes seul pour l'instant. Les autres membres ont été prévenus.",
+    "failedHint": "Vérifiez votre connexion, puis réessayez. Si le problème continue, l'administrateur doit vérifier le serveur d'appels.",
+    "close": "Fermer",
+    "reconnecting": "Reconnexion…"
   }
 }

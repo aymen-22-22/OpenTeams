@@ -82,6 +82,16 @@ class Settings(BaseSettings):
     def push_enabled(self) -> bool:
         return bool(self.vapid_public_key and self.vapid_private_key)
 
+    # Video calls (optional): a LiveKit server. Calls stay off until the key and secret are set.
+    livekit_api_key: str = ""
+    livekit_api_secret: str = ""
+    livekit_api_url: str = "http://livekit:7880"  # how the API reaches LiveKit
+    livekit_url: str = ""  # what browsers connect to; empty = this site (Caddy forwards /rtc)
+
+    @property
+    def calls_enabled(self) -> bool:
+        return bool(self.livekit_api_key and self.livekit_api_secret)
+
     login_max_attempts: int = 5
     login_window_seconds: int = 300
 

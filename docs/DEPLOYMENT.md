@@ -88,6 +88,22 @@ same upstream, give OpenTeams its own port on the server's LAN address and point
 - Allow port 8080 only from the proxy (Docker bypasses ufw, so use the `DOCKER-USER` chain):
   `iptables -I DOCKER-USER -p tcp -m conntrack --ctorigdstport 8080 ! -s <proxy IP> -j DROP`
 
+### Video calls (optional)
+
+Calls use [LiveKit](https://livekit.io), a video server that runs as the `livekit` service. The
+browser reaches it through this site (Caddy forwards `/rtc`), and audio/video then go straight to
+the server over UDP, not through the HTTPS proxy.
+
+1. `.env`: `COMPOSE_PROFILES=calls`, `LIVEKIT_API_KEY=openteams`,
+   `LIVEKIT_API_SECRET=` the output of `openssl rand -hex 32`.
+2. Router: forward **UDP 7882** and **TCP 7881** to the server (TCP is the fallback for networks
+   that block UDP). The reverse proxy only needs WebSocket enabled, as for the chat.
+3. `docker compose up -d`, then open a conversation: the *Video call* button appears.
+
+LiveKit finds the public IP itself (`use_external_ip` in `livekit.yaml`). If people outside the
+office connect but people inside the office get no video, the router does not support
+"NAT loopback" (hairpin NAT): turn it on, or ask for help to set up split DNS.
+
 ## 3. Start
 
 ```bash

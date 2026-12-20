@@ -11,6 +11,7 @@ from app.api import health, metrics, ws
 from app.auth.router import router as auth_router
 from app.bridge.router import router as bridge_router
 from app.calendar.router import router as calendar_router
+from app.calls.router import router as calls_router
 from app.chat.channels import router as channels_router
 from app.chat.router import router as chat_router
 from app.core.csrf import register_csrf
@@ -77,6 +78,7 @@ def create_app() -> FastAPI:
         requests_router,
         projects_router,
         dashboard_router,
+        calls_router,
     ):
         app.include_router(router, prefix="/api/v1")
     app.include_router(ws.router)

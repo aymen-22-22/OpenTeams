@@ -29,6 +29,8 @@ import { AdminView } from '@/features/admin/AdminView'
 import { api } from '@/lib/api'
 import { cn } from '@/lib/utils'
 
+import { CallOverlay } from '@/features/calls/CallOverlay'
+
 import { ConversationArea, type ConversationTab } from './ConversationArea'
 import { PeoplePanel, type Activity, type Page } from './PeoplePanel'
 import { SidePanel } from './SidePanel'
@@ -288,6 +290,7 @@ export function AppShell({ me }: { me: User }) {
         }} />
       )}
       {meetingChat && <MeetingForm people={people} conversationId={meetingChat} onDone={() => setMeetingChat(null)} />}
+      <CallOverlay />
       {reminderDraft && <ReminderForm initial={reminderDraft} onDone={() => setReminderDraft(null)} />}
       {taskDraft && (
         <TaskForm

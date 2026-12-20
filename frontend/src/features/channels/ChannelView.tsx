@@ -10,6 +10,7 @@ import { FilesTab } from '@/features/files/FilesTab'
 import { useTaskConversation } from '@/features/tasks/api'
 
 import { useChannels, useJoinLeave } from './api'
+import { CallButton } from '@/features/calls/CallButton'
 
 interface Props {
   channelId: string
@@ -35,7 +36,8 @@ export function ChannelView({ channelId, meId, people, onCreateTask, onRemind }:
         <h2 dir="auto" className="text-[15px] font-semibold">{channel.name}</h2>
         <span className="text-xs text-muted-foreground">{t('channels.members', { count: channel.member_count })}</span>
         {channel.description && <span dir="auto" className="hidden truncate text-sm text-muted-foreground md:inline">· {channel.description}</span>}
-        <div className="ms-auto">
+        <div className="ms-auto flex items-center gap-1">
+          {channel.joined && conversation && <CallButton conversationId={conversation.id} title={`#${channel.name}`} />}
           {channel.joined ? (
             <Button variant="ghost" onClick={() => joinLeave.mutate({ id: channel.id, action: 'leave' })}>{t('channels.leave')}</Button>
           ) : (

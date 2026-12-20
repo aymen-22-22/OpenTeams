@@ -61,6 +61,10 @@ export function useRealtime(enabled: boolean) {
           void qc.invalidateQueries({ queryKey: ['requests'] }) // a request to approve or a decision
           void qc.invalidateQueries({ queryKey: notificationKeys.reminders })
           break
+        case 'call.started':
+        case 'call.joined':
+          if (conv) void qc.invalidateQueries({ queryKey: ['call', conv] })
+          break
         case 'typing':
           if (conv && e.data?.user_id) markTyping(conv, String(e.data.user_id))
           break

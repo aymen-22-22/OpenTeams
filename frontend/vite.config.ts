@@ -5,7 +5,7 @@ import path from 'node:path'
 import { defineConfig } from 'vite'
 
 const api = process.env.API_URL ?? 'http://localhost:8000'
-const proxy = { '/api': api, '/ws': { target: api, ws: true } }
+const proxy = { '/api': api, '/ws': { target: api, ws: true }, '/rtc': { target: 'http://localhost:7880', ws: true } }
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],

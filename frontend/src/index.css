@@ -302,3 +302,20 @@
     box-shadow: var(--shadow-xs);
   }
 }
+
+/* Video call screen: LiveKit's components in the brand colors (navy, cobalt) and fonts. */
+.call-screen[data-lk-theme="default"] {
+  --lk-bg: #0b2240;
+  --lk-bg2: #12305a;
+  --lk-bg3: #193d70;
+  --lk-bg4: #214a86;
+  --lk-bg5: #2a579b;
+  --lk-accent-bg: #0066ff;
+  --lk-accent2: #1a75ff;
+  --lk-accent3: #3385ff;
+  --lk-accent4: #4d94ff;
+  --lk-border-color: rgb(255 255 255 / 0.12);
+  --lk-font-family: var(--font-sans);
+  --lk-border-radius: 0.25rem;
+  background: var(--nav);
+}

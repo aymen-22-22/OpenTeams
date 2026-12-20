@@ -12,6 +12,7 @@ A web application that replaces the mailbox and email for a small team (about 10
 - Real-time: FastAPI WebSockets (add Redis pub/sub only when running several API instances)
 - Files: storage interface with a Nextcloud backend (WebDAV, our own server) and a local-folder backend for dev/tests (changed from MinIO at the owner's request)
 - AI: LiteLLM (Claude, Qwen, OpenAI, Ollama); keys encrypted at rest with Fernet
+- Video calls: self-hosted LiveKit server (optional, owner request), `livekit-client` + `@livekit/components-react` in the browser
 - Jobs and scheduling: APScheduler (playbooks, reminders, weekly/monthly reports)
 - Email: SMTP client with HTML templates (Jinja2 + MJML or inline-CSS HTML), plain-text fallback
 - Frontend: React + TypeScript + Vite + Tailwind + shadcn/ui, TanStack Query, react-i18next, dnd-kit (kanban drag and drop)

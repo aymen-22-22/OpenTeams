@@ -10,6 +10,7 @@ import { FilesTab } from '@/features/files/FilesTab'
 import { Avatar } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { AIChat } from '@/features/ai/AIChat'
+import { CallButton } from '@/features/calls/CallButton'
 import type { Task } from '@/features/tasks/api'
 import { useTasks } from '@/features/tasks/api'
 import { KanbanBoard } from '@/features/tasks/KanbanBoard'
@@ -46,6 +47,7 @@ export function ConversationArea(props: Props) {
             {person.ai_active && <><span aria-hidden>·</span><span className="text-ai-foreground">{t('people.aiActive')}</span></>}
           </p>
         </div>
+        {conversation && <CallButton conversationId={conversation.id} title={person.display_name} />}
         {conversation && (
           <Button variant="ghost" onClick={() => props.onScheduleMeeting(conversation.id)}>
             <CalendarPlus className="size-4" aria-hidden />

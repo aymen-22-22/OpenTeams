@@ -10,6 +10,7 @@ import { ChatView } from '@/features/chat/ChatView'
 import { FilesTab } from '@/features/files/FilesTab'
 
 import { STATUSES, useMoveTask, useTask, useTaskConversation, type TaskStatus } from './api'
+import { CallButton } from '@/features/calls/CallButton'
 
 interface Props {
   taskId: string
@@ -45,6 +46,7 @@ export function TaskView({ taskId, meId, people, onBack, onRemind }: Props) {
             {task.due_date && <Badge tone={task.overdue ? 'danger' : 'neutral'}>{task.due_date}{task.overdue && ` · ${t('tasks.overdue')}`}</Badge>}
           </span>
         </div>
+        <CallButton conversationId={task.conversation_id} title={task.title} />
         <Button variant="ghost" size="icon" onClick={() => onRemind(task.id, task.title)} aria-label={t('reminders.remindMe')} title={t('reminders.remindMe')}>
           <BellPlus className="size-5" aria-hidden />
         </Button>

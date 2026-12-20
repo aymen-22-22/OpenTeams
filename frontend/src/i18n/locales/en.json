@@ -674,5 +674,21 @@
       "removeHtml": "Remove HTML",
       "htmlInvalid": "HTML refused: it must contain {{link}} and no <script> (100,000 characters max)."
     }
+  },
+  "calls": {
+    "start": "Video call",
+    "join_one": "Join call ({{count}})",
+    "join_other": "Join call ({{count}})",
+    "failed": "Could not join the call.",
+    "title": "Call: {{name}}",
+    "controls": "Call controls",
+    "mic": "Microphone",
+    "camera": "Camera",
+    "share": "Share screen",
+    "leave": "Leave",
+    "alone": "You are alone for now. The other members have been alerted.",
+    "failedHint": "Check your connection and try again. If it keeps failing, the administrator should check the call server.",
+    "close": "Close",
+    "reconnecting": "Reconnecting…"
   }
 }

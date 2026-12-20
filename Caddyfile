@@ -18,7 +18,8 @@
 		X-Content-Type-Options "nosniff"
 		X-Frame-Options "DENY"
 		Referrer-Policy "same-origin"
-		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		# Camera, microphone and screen sharing: only for this site (video calls).
+		Permissions-Policy "camera=(self), microphone=(self), display-capture=(self), geolocation=()"
 		# The app only loads its own scripts and styles and talks to its own API/WebSocket.
 		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' wss:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 		-Server
@@ -34,5 +35,7 @@
 
 	reverse_proxy /api/* api:8000
 	reverse_proxy /ws* api:8000
+	# Video calls: LiveKit's signalling (WebSocket). The media itself uses UDP 7882 directly.
+	reverse_proxy /rtc* livekit:7880
 	reverse_proxy web:80
 }
