@@ -7,6 +7,9 @@ RUN pip install --no-cache-dir .
 COPY alembic.ini ./
 COPY migrations ./migrations
 RUN useradd --create-home appuser
+# Local file storage: the directory must belong to appuser before the volume is mounted
+# (Docker copies this ownership into a new named volume; otherwise it is root's and uploads fail).
+RUN mkdir -p /data/files && chown appuser:appuser /data/files
 USER appuser
 EXPOSE 8000
 # One worker: the scheduler and the WebSocket hub live in this process.
