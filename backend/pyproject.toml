@@ -19,6 +19,8 @@ dependencies = [
     "jinja2>=3.1",
     "prometheus-client>=0.21",
     "pywebpush>=2.0",  # Web Push protocol: VAPID signing and payload encryption
+    "pypdfium2>=4.30",  # PDF first-page previews (prebuilt PDFium, no system packages)
+    "pillow>=11",  # encodes those previews as JPEG
 ]
 
 [project.optional-dependencies]
@@ -51,7 +53,7 @@ strict = true
 plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
-module = ["apscheduler.*"]
+module = ["apscheduler.*", "pypdfium2.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

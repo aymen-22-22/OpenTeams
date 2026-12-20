@@ -9,7 +9,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import type { Person } from '@/features/auth/api'
 import { filesKey, uploadFile } from '@/features/files/api'
 import { ApiError } from '@/lib/api'
-import { cn } from '@/lib/utils'
+import { cn, formatSize } from '@/lib/utils'
 import { realtime } from '@/lib/realtime'
 
 import {
@@ -37,12 +37,6 @@ interface Attachment {
   file: File
   progress: number | null // null: not started
   error?: string
-}
-
-/** "12 ko" / "12 kB" / "١٢ ك.ب", in the user's language. */
-function formatSize(bytes: number, lang: string) {
-  const [value, unit] = bytes < 1024 * 1024 ? [Math.max(1, Math.round(bytes / 1024)), 'kilobyte'] : [bytes / 1024 / 1024, 'megabyte']
-  return new Intl.NumberFormat(lang, { style: 'unit', unit, unitDisplay: 'short', maximumFractionDigits: 1 }).format(value)
 }
 
 function sameDay(a: string, b: string) {

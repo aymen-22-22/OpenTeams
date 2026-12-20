@@ -2,7 +2,7 @@ import { File, FileImage, FileSpreadsheet, FileText, FileType } from 'lucide-rea
 
 import { downloadFile, type ChatFile } from './api'
 
-const ICONS = {
+export const FILE_ICONS = {
   pdf: { Icon: FileType, color: 'text-red-700 bg-red-50 dark:bg-red-950 dark:text-red-300' },
   spreadsheet: { Icon: FileSpreadsheet, color: 'text-emerald-700 bg-emerald-50 dark:bg-emerald-950 dark:text-emerald-300' },
   document: { Icon: FileText, color: 'text-blue-700 bg-blue-50 dark:bg-blue-950 dark:text-blue-300' },
@@ -13,7 +13,7 @@ const ICONS = {
 /** File tile: icon only. The name is exposed via tooltip and aria-label, never as visible text. */
 /** `version`: open that version (a message's attachment) instead of the latest one. */
 export function FileIcon({ file, version }: { file: Pick<ChatFile, 'id' | 'name' | 'kind' | 'current_version'>; version?: number }) {
-  const { Icon, color } = ICONS[file.kind]
+  const { Icon, color } = FILE_ICONS[file.kind]
   const title = file.current_version > 1 ? `${file.name} (v${file.current_version})` : file.name
   return (
     <button

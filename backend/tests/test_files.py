@@ -1,10 +1,13 @@
+import io
 from collections.abc import AsyncIterator
 from dataclasses import dataclass
 from urllib.parse import quote
 
+import pypdfium2 as pdfium
 import pytest
 from httpx import AsyncClient, Response
 
+from app.files.preview import WIDTH, render_first_page
 from tests.conftest import FakeClock, logged_in
 
 
@@ -251,3 +254,58 @@ async def test_resending_the_same_name_keeps_each_message_its_own_version(room: 
     # Each message's picture is its own version.
     assert await download(room.lucas, v1["id"], version=1) == PNG + b"one"
     assert await download(room.lucas, v1["id"], version=2) == PNG + b"two-longer"
+
+
+# First-page previews of PDF files
+
+
+def make_pdf(width: float = 595, height: float = 842) -> bytes:
+    doc = pdfium.PdfDocument.new()
+    doc.new_page(width, height)
+    out = io.BytesIO()
+    doc.save(out)
+    return out.getvalue()
+
+
+async def preview(
+    client: AsyncClient, file_id: str, **params: str
+) -> tuple[int, bytes, dict[str, str]]:
+    link = await client.get(
+        f"/api/v1/files/{file_id}/download-url", params={"preview": "true", **params}
+    )
+    if link.status_code != 200:
+        return link.status_code, b"", {}
+    r = await client.get(link.json()["url"])
+    return r.status_code, r.content, dict(r.headers)
+
+
+async def test_pdf_preview_is_a_safe_jpeg_made_once(room: Room) -> None:
+    pdf = (await upload(room.amina, room.conversation_id, "report.pdf", make_pdf())).json()
+    status, body, headers = await preview(room.lucas, pdf["id"])
+    assert status == 200 and body.startswith(b"\xff\xd8")
+    assert headers["content-type"] == "image/jpeg"
+    assert headers["x-content-type-options"] == "nosniff"
+    assert "sandbox" in headers["content-security-policy"]
+    # The second time it is read back from storage: the same picture.
+    assert (await preview(room.amina, pdf["id"], version="1"))[1] == body
+
+
+async def test_preview_only_for_members_and_pdfs(room: Room) -> None:
+    pdf = (await upload(room.amina, room.conversation_id, "report.pdf", make_pdf())).json()
+    doc = (await upload(room.amina, room.conversation_id, "notes.docx")).json()
+    assert (await preview(room.karim, pdf["id"]))[0] == 404  # outsider
+    assert (await preview(room.lucas, doc["id"]))[0] == 422  # not a PDF
+
+
+async def test_broken_pdf_has_no_preview(room: Room) -> None:
+    bad = (await upload(room.amina, room.conversation_id, "broken.pdf", b"not a pdf")).json()
+    assert (await preview(room.lucas, bad["id"]))[0] == 404
+
+
+def test_tall_pages_show_only_the_top() -> None:
+    from PIL import Image
+
+    jpeg = render_first_page(make_pdf(600, 3000))
+    assert jpeg is not None
+    image = Image.open(io.BytesIO(jpeg))
+    assert image.width == WIDTH and image.height <= round(WIDTH * 1.42) + 1

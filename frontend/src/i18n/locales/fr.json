@@ -60,6 +60,7 @@
     "dropFiles": "Déposez les fichiers pour les joindre",
     "keysHint": "Entrée pour envoyer · Maj+Entrée pour aller à la ligne",
     "openPicture": "Ouvrir l'image {{name}}",
+    "openFile": "Télécharger {{name}}",
     "sentFiles": "Pièces jointes"
   },
   "ai": {

@@ -60,6 +60,7 @@
     "dropFiles": "أفلت الملفات لإرفاقها",
     "keysHint": "Enter للإرسال · Shift+Enter لسطر جديد",
     "openPicture": "فتح الصورة {{name}}",
+    "openFile": "تنزيل {{name}}",
     "sentFiles": "المرفقات"
   },
   "ai": {

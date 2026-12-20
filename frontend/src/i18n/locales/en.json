@@ -60,6 +60,7 @@
     "dropFiles": "Drop files to attach them",
     "keysHint": "Enter to send · Shift+Enter for a new line",
     "openPicture": "Open picture {{name}}",
+    "openFile": "Download {{name}}",
     "sentFiles": "Attachments"
   },
   "ai": {

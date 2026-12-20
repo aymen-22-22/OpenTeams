@@ -5,7 +5,7 @@ from urllib.parse import quote, unquote
 
 import jwt
 from fastapi import APIRouter, Header, Query, Request
-from fastapi.responses import StreamingResponse
+from fastapi.responses import Response, StreamingResponse
 from sqlalchemy import select
 
 from app.admin import audit
@@ -17,6 +17,7 @@ from app.core.errors import AppError
 from app.core.settings import get_settings
 from app.core.storage import get_storage
 from app.files.models import File, FileVersion
+from app.files.preview import can_preview, first_page
 from app.files.schemas import DownloadUrl, FileOut
 from app.files.service import max_bytes, store_file
 from app.reminders.models import NotificationType
@@ -72,10 +73,12 @@ async def download_url(
     db: DB,
     version: Annotated[int | None, Query(ge=1)] = None,
     inline: bool = False,
+    preview: bool = False,
 ) -> DownloadUrl:
     """Short-lived signed link. Membership is checked here, when the link is created.
 
     `inline` (pictures only: PNG, JPEG, GIF, WEBP) lets the browser show it in the chat.
+    `preview` (PDF only) links to a picture of the first page instead of the file.
     """
     file = await db.get(File, file_id)
     if file is None:
@@ -92,17 +95,20 @@ async def download_url(
     settings = get_settings()
     if inline and _inline_type(file.name) is None:
         raise AppError("not_inline", "Only pictures can be shown inline", 422)
+    if preview and not can_preview(file.name):
+        raise AppError("no_preview", "Only PDF files have a preview", 422)
     token = jwt.encode(
         {
             "vid": str(v.id),
             "uid": str(user.id),
             "inl": inline,
+            "pv": preview,
             "exp": clock.now() + timedelta(seconds=settings.download_url_seconds),
         },
         settings.secret_key,
         algorithm="HS256",
     )
-    if not inline:  # pictures shown in the chat are not downloads
+    if not (inline or preview):  # what the chat shows is not a download
         audit.record(db, user.id, "file.download_link", "file", file.id, version=v.version)
     await db.commit()
     return DownloadUrl(
@@ -111,7 +117,7 @@ async def download_url(
 
 
 @router.get("/files/download")
-async def download(token: str, db: DB) -> StreamingResponse:
+async def download(token: str, db: DB) -> Response:
     try:
         claims = jwt.decode(
             token, get_settings().secret_key, algorithms=["HS256"], options={"verify_exp": False}
@@ -124,6 +130,12 @@ async def download(token: str, db: DB) -> StreamingResponse:
     file = await db.get(File, version.file_id) if version else None
     if version is None or file is None:
         raise AppError("not_found", "File not found", 404)
+
+    if claims.get("pv"):
+        jpeg = await first_page(version.storage_key)
+        if jpeg is None:
+            raise AppError("no_preview", "This file has no preview", 404)
+        return Response(jpeg, media_type="image/jpeg", headers=_SHOWN)
 
     picture = _inline_type(file.name) if claims.get("inl") else None
     headers = {
@@ -142,6 +154,14 @@ async def download(token: str, db: DB) -> StreamingResponse:
         headers=headers,
     )
 
+
+# Headers for what the chat shows (pictures, PDF previews): no script, no sniffing.
+_SHOWN = {
+    "Content-Disposition": "inline",
+    "X-Content-Type-Options": "nosniff",
+    "Content-Security-Policy": "default-src 'none'; sandbox",
+    "Cache-Control": "private, max-age=300",
+}
 
 INLINE_TYPES = {
     "png": "image/png",

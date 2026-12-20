@@ -105,13 +105,15 @@ test('the keyboard hint is shown under the box', async () => {
   expect(screen.getByText('Entrée pour envoyer · Maj+Entrée pour aller à la ligne')).toBeInTheDocument()
 })
 
-test('files sent with a message: pictures as thumbnails, other files as icons', async () => {
+test('files sent with a message: pictures as thumbnails, documents as cards (PDF with its first page)', async () => {
   const pic = { id: 'p1', conversation_id: 'c1', name: 'photo.png', kind: 'image', size: 10, current_version: 1, updated_at: '2026-01-05T09:00:00Z' }
-  const doc = { ...pic, id: 'd1', name: 'devis.pdf', kind: 'pdf' }
+  const doc = { ...pic, id: 'd1', name: 'devis.pdf', kind: 'pdf', size: 250 * 1024 }
+  const sheet = { ...pic, id: 's1', name: 'budget.xlsx', kind: 'spreadsheet', size: 3 * 1024 * 1024 }
   mockApi({
     ...ROUTES,
-    'GET /conversations/c1/messages': { status: 200, body: { items: [message(1, '', 'u1', { files: [pic, doc] })], next_cursor: null } },
+    'GET /conversations/c1/messages': { status: 200, body: { items: [message(1, '', 'u1', { files: [pic, doc, sheet] })], next_cursor: null } },
     'GET /files/p1/download-url?inline=true&version=1': { status: 200, body: { url: '/api/v1/files/download?token=abc', expires_in: 300 } },
+    'GET /files/d1/download-url?preview=true&version=1': { status: 200, body: { url: '/api/v1/files/download?token=pdf', expires_in: 300 } },
   })
   renderApp()
   await openChat()
@@ -119,6 +121,11 @@ test('files sent with a message: pictures as thumbnails, other files as icons', 
   const picture = await within(group).findByRole('img', { name: 'photo.png' })
   expect(picture).toHaveAttribute('src', '/api/v1/files/download?token=abc')
   expect(within(group).getByRole('link', { name: "Ouvrir l'image photo.png" })).toHaveAttribute('target', '_blank')
-  expect(within(group).getByRole('button', { name: 'devis.pdf' })).toBeInTheDocument() // icon tile, name on hover
-  expect(within(group).queryByText('devis.pdf')).not.toBeInTheDocument()
+  const pdf = within(group).getByRole('button', { name: 'Télécharger devis.pdf' })
+  expect(pdf).toHaveTextContent('devis.pdf')
+  expect(pdf).toHaveTextContent(/PDF · 250\s?ko/)
+  await waitFor(() => expect(pdf.querySelector('img')).toHaveAttribute('src', '/api/v1/files/download?token=pdf'))
+  const xlsx = within(group).getByRole('button', { name: 'Télécharger budget.xlsx' })
+  expect(xlsx).toHaveTextContent(/XLSX · 3\s?Mo/)
+  expect(xlsx.querySelector('img')).toBeNull() // only PDFs have a preview
 })
