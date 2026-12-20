@@ -58,7 +58,9 @@
     "attachments": "Files to send",
     "removeFile": "Remove {{name}}",
     "dropFiles": "Drop files to attach them",
-    "keysHint": "Enter to send · Shift+Enter for a new line"
+    "keysHint": "Enter to send · Shift+Enter for a new line",
+    "openPicture": "Open picture {{name}}",
+    "sentFiles": "Attachments"
   },
   "ai": {
     "label": "AI of {{name}}",

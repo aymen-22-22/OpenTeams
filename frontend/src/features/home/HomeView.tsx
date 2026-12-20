@@ -137,7 +137,7 @@ export function HomeView({ me, peopleById, conversations, onOpenConversation, on
                         {avatar}
                         <span className="flex min-w-0 flex-1 flex-col">
                           <span dir="auto" className="truncate text-sm font-semibold">{name}</span>
-                          <span dir="auto" className="truncate text-[13px] text-muted-foreground">{last && !last.deleted ? last.body.split('\n')[0] : ''}</span>
+                          <span dir="auto" className="truncate text-[13px] text-muted-foreground">{last && !last.deleted ? (last.body.split('\n')[0] || (last.files?.length ? `📎 ${last.files.map((f) => f.name).join(', ')}` : '')) : ''}</span>
                         </span>
                         <span aria-label={t('people.unread', { count: c.unread_count })}
                           className="min-w-5 rounded-full bg-accent px-1.5 text-center text-[11px] leading-5 font-semibold text-accent-foreground">

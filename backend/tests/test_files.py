@@ -138,3 +138,116 @@ async def test_unknown_version(room: Room) -> None:
     file = (await upload(room.amina, room.conversation_id, "a.pdf")).json()
     r = await room.amina.get(f"/api/v1/files/{file['id']}/download-url", params={"version": 9})
     assert r.status_code == 404
+
+
+# --- files sent with a message ----------------------------------------------------------
+
+PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 32
+
+
+async def send(client: AsyncClient, conv: str, **body: object) -> Response:
+    return await client.post(f"/api/v1/conversations/{conv}/messages", json=body)
+
+
+async def test_message_with_attachments_and_no_text(room: Room) -> None:
+    pic = (await upload(room.amina, room.conversation_id, "photo.png", PNG)).json()
+    doc = (await upload(room.amina, room.conversation_id, "devis.pdf")).json()
+    r = await send(room.amina, room.conversation_id, body="", file_ids=[pic["id"], doc["id"]])
+    assert r.status_code == 201
+    assert r.json()["body"] == "" and [f["name"] for f in r.json()["files"]] == [
+        "photo.png",
+        "devis.pdf",
+    ]
+    page = (await room.lucas.get(f"/api/v1/conversations/{room.conversation_id}/messages")).json()
+    assert [f["kind"] for f in page["items"][-1]["files"]] == ["image", "pdf"]
+    # The other member is told what was sent.
+    note = (await room.lucas.get("/api/v1/notifications")).json()["items"][0]
+    assert note["body"] == "📎 photo.png, devis.pdf"
+    # Still listed in the Files tab.
+    assert (
+        len((await room.lucas.get(f"/api/v1/conversations/{room.conversation_id}/files")).json())
+        == 2
+    )
+
+
+async def test_attachment_rules(room: Room) -> None:
+    mine = (await upload(room.amina, room.conversation_id, "a.pdf")).json()
+    theirs = (await upload(room.lucas, room.conversation_id, "b.pdf")).json()
+    conv = room.conversation_id
+    # Someone else's upload cannot be attached by me.
+    assert (await send(room.amina, conv, body="x", file_ids=[theirs["id"]])).status_code == 422
+    # Unknown file.
+    assert (
+        await send(room.amina, conv, body="x", file_ids=["00000000-0000-0000-0000-000000000000"])
+    ).status_code == 422
+    # A file already sent with a message cannot be attached again.
+    assert (await send(room.amina, conv, body="x", file_ids=[mine["id"]])).status_code == 201
+    assert (await send(room.amina, conv, body="y", file_ids=[mine["id"]])).status_code == 422
+    # A message needs text or a file; at most 10 files.
+    assert (await send(room.amina, conv, body="  ")).status_code == 422
+    assert (await send(room.amina, conv, body="x", file_ids=[mine["id"]] * 11)).status_code == 422
+    # Files of another conversation cannot be attached.
+    other = (
+        await room.amina.post(
+            "/api/v1/conversations/direct",
+            json={"user_id": str((await room.karim.get("/api/v1/users/me")).json()["id"])},
+        )
+    ).json()["id"]
+    elsewhere = (await upload(room.amina, other, "c.pdf")).json()
+    assert (await send(room.amina, conv, body="x", file_ids=[elsewhere["id"]])).status_code == 422
+    # Nothing half-done: the refused messages were not stored.
+    page = (await room.amina.get(f"/api/v1/conversations/{conv}/messages")).json()
+    assert [m["body"] for m in page["items"]] == ["x"]
+
+
+async def test_deleted_message_hides_its_files(room: Room) -> None:
+    pic = (await upload(room.amina, room.conversation_id, "photo.png", PNG)).json()
+    msg = (await send(room.amina, room.conversation_id, file_ids=[pic["id"]])).json()
+    await room.amina.delete(f"/api/v1/messages/{msg['id']}")
+    page = (await room.lucas.get(f"/api/v1/conversations/{room.conversation_id}/messages")).json()
+    assert page["items"][-1]["files"] == []
+
+
+async def test_pictures_can_be_shown_inline_safely(room: Room) -> None:
+    pic = (await upload(room.amina, room.conversation_id, "photo.png", PNG)).json()
+    link = await room.lucas.get(
+        f"/api/v1/files/{pic['id']}/download-url", params={"inline": "true"}
+    )
+    assert link.status_code == 200
+    r = await room.lucas.get(link.json()["url"])
+    assert r.status_code == 200 and r.content == PNG
+    assert r.headers["content-type"] == "image/png"
+    assert r.headers["content-disposition"].startswith("inline")
+    assert r.headers["x-content-type-options"] == "nosniff"
+    assert "sandbox" in r.headers["content-security-policy"]
+    # Other types are never inline; outsiders get nothing.
+    doc = (await upload(room.amina, room.conversation_id, "page.pdf")).json()
+    assert (
+        await room.lucas.get(f"/api/v1/files/{doc['id']}/download-url", params={"inline": "true"})
+    ).status_code == 422
+    assert (
+        await room.karim.get(f"/api/v1/files/{pic['id']}/download-url", params={"inline": "true"})
+    ).status_code == 404
+    # A normal link is still a forced download.
+    plain = await room.lucas.get(f"/api/v1/files/{pic['id']}/download-url")
+    r = await room.lucas.get(plain.json()["url"])
+    assert (
+        r.headers["content-disposition"].startswith("attachment")
+        and r.headers["content-type"] == "application/octet-stream"
+    )
+
+
+async def test_resending_the_same_name_keeps_each_message_its_own_version(room: Room) -> None:
+    conv = room.conversation_id
+    v1 = (await upload(room.amina, conv, "photo.png", PNG + b"one")).json()
+    first = (await send(room.amina, conv, file_ids=[v1["id"]])).json()
+    v2 = (await upload(room.amina, conv, "photo.png", PNG + b"two-longer")).json()
+    assert v2["id"] == v1["id"] and v2["current_version"] == 2  # same file, new version
+    second = await send(room.amina, conv, body="encore", file_ids=[v2["id"]])
+    assert second.status_code == 201  # not refused because the file was sent before
+    page = (await room.lucas.get(f"/api/v1/conversations/{conv}/messages")).json()
+    shown = {m["id"]: m["files"][0]["current_version"] for m in page["items"]}
+    assert shown == {first["id"]: 1, second.json()["id"]: 2}
+    # Each message's picture is its own version.
+    assert await download(room.lucas, v1["id"], version=1) == PNG + b"one"
+    assert await download(room.lucas, v1["id"], version=2) == PNG + b"two-longer"

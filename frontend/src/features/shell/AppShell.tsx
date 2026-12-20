@@ -57,6 +57,9 @@ const VIEW_LABELS: Record<string, string> = {
   preferences: 'notifications.preferences', admin: 'admin.title', channels: 'channels.browse', task: 'tabs.tasks',
 }
 
+/** A message with only files reads "📎 photo.png, devis.pdf" in previews. */
+const filesLabel = (files: { name: string }[] | undefined) => (files?.length ? `📎 ${files.map((f) => f.name).join(', ')}` : '')
+
 /** Three columns on desktop; one column at a time with bottom navigation on mobile. */
 export function AppShell({ me }: { me: User }) {
   const { t } = useTranslation()
@@ -88,7 +91,7 @@ export function AppShell({ me }: { me: User }) {
       const last = c.last_message
       map.set(key, {
         unread: key === person?.id && view.kind === 'person' ? 0 : c.unread_count, // the open chat is being read
-        preview: last ? (last.deleted ? t('chat.deleted') : last.body.split('\n').find((l) => l.trim()) ?? '') : '',
+        preview: last ? (last.deleted ? t('chat.deleted') : last.body.split('\n').find((l) => l.trim()) || filesLabel(last.files)) : '',
         at: last?.created_at,
         mine: last?.author_id === me.id,
       })

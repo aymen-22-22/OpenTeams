@@ -220,7 +220,8 @@ async def test_member_email_is_posted_with_attachments(team: Team) -> None:
     assert await deliver(team, raw) == 1
     [msg] = await messages(team.lucas, team.conv)
     assert msg["via_email"] is True
-    assert msg["body"] == "Devis fournisseur\n\nVoici le devis.\n\n📎 devis.pdf"
+    assert msg["body"] == "Devis fournisseur\n\nVoici le devis."
+    assert [f["name"] for f in msg["files"]] == ["devis.pdf"]  # shown as an attachment
     files = (await team.lucas.get(f"/api/v1/conversations/{team.conv}/files")).json()
     assert [f["name"] for f in files] == ["devis.pdf"]  # .exe refused by the upload rules
     [record] = await records()

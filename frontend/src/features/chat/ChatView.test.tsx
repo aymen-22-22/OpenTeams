@@ -42,7 +42,7 @@ test('sends a message with an idempotency key', async () => {
   const call = fetchMock.mock.calls.find(([url, init]) => String(url).endsWith('/c1/messages') && init?.method === 'POST')!
   const headers = call[1]!.headers as Record<string, string>
   expect(headers['Idempotency-Key']).toMatch(/[0-9a-f-]{36}/)
-  expect(JSON.parse(String(call[1]!.body))).toEqual({ body: 'Nouveau message', reply_to_id: null })
+  expect(JSON.parse(String(call[1]!.body))).toEqual({ body: 'Nouveau message', file_ids: [], reply_to_id: null })
 })
 
 test('incoming realtime messages appear without reload', async () => {

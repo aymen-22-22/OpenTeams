@@ -110,6 +110,7 @@ export function ChatView({ conversation, meId, people, onCreateTask, onRemind }:
   const lastTypingSent = useRef(0)
   const lastReadSent = useRef(conversation.last_read_seq)
   const listRef = useRef<HTMLOListElement>(null)
+  const atBottom = useRef(true) // was the reader at the newest message?
   const fileRef = useRef<HTMLInputElement>(null)
   const qc = useQueryClient()
   const [attachments, setAttachments] = useState<Attachment[]>([])
@@ -180,13 +181,13 @@ export function ChatView({ conversation, meId, people, onCreateTask, onRemind }:
     setAttachments((list) => list.map((a) => (a.id === id ? { ...a, ...patch } : a)))
   const pending = attachments.filter((a) => !a.error)
 
-  /** Upload the chosen files; returns the names that were stored. Refused ones stay listed with their error. */
+  /** Upload the chosen files; returns the ids of those stored. Refused ones stay listed with their error. */
   const uploadPending = async (): Promise<string[]> => {
     const stored: string[] = []
     for (const a of pending) {
       try {
         const file = await uploadFile(conversation.id, a.file, (ratio) => patchAttachment(a.id, { progress: ratio }))
-        stored.push(file.name)
+        stored.push(file.id)
         setAttachments((list) => list.filter((x) => x.id !== a.id))
       } catch (err) {
         patchAttachment(a.id, { progress: null, error: err instanceof ApiError ? err.code : 'upload_failed' })
@@ -205,11 +206,11 @@ export function ChatView({ conversation, meId, people, onCreateTask, onRemind }:
     }
     if (!text && pending.length === 0) return
     setUploading(true)
-    const names = pending.length ? await uploadPending() : []
+    const fileIds = pending.length ? await uploadPending() : []
     setUploading(false)
-    const body = [text, names.length ? `📎 ${names.join(', ')}` : ''].filter(Boolean).join('\n\n')
-    if (!body) return // every file was refused: keep the draft and show the errors
-    send.mutate({ body, reply_to_id: replyTo?.id, key: crypto.randomUUID() }, { onSuccess: reset })
+    if (!text && fileIds.length === 0) return // every file was refused: keep the draft and show the errors
+    // The files are attached to the message and shown in it (pictures as thumbnails).
+    send.mutate({ body: text, file_ids: fileIds, reply_to_id: replyTo?.id, key: crypto.randomUUID() }, { onSuccess: reset })
   }
 
   const onPaste = (e: ClipboardEvent) => {
@@ -243,7 +244,10 @@ export function ChatView({ conversation, meId, people, onCreateTask, onRemind }:
           </span>
         </div>
       )}
-      <ol ref={listRef} aria-label={t('tabs.chat')} className="flex flex-1 flex-col overflow-y-auto px-4 py-4 sm:px-6">
+      <ol ref={listRef} aria-label={t('tabs.chat')}
+        onScroll={(e) => { const el = e.currentTarget; atBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 120 }}
+        // Pictures load after the scroll to the newest message: keep the bottom in view.
+        onLoadCapture={() => { if (atBottom.current) listRef.current?.scrollTo?.({ top: listRef.current.scrollHeight }) }} className="flex flex-1 flex-col overflow-y-auto px-4 py-4 sm:px-6">
         {messages.hasNextPage && (
           <li className="self-center">
             <Button variant="outline" onClick={() => void messages.fetchNextPage()}>{t('chat.loadOlder')}</Button>

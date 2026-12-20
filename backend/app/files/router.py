@@ -71,8 +71,12 @@ async def download_url(
     user: CurrentUser,
     db: DB,
     version: Annotated[int | None, Query(ge=1)] = None,
+    inline: bool = False,
 ) -> DownloadUrl:
-    """Short-lived signed link. Membership is checked here, when the link is created."""
+    """Short-lived signed link. Membership is checked here, when the link is created.
+
+    `inline` (pictures only: PNG, JPEG, GIF, WEBP) lets the browser show it in the chat.
+    """
     file = await db.get(File, file_id)
     if file is None:
         raise AppError("not_found", "File not found", 404)
@@ -86,16 +90,20 @@ async def download_url(
         raise AppError("not_found", "Version not found", 404)
 
     settings = get_settings()
+    if inline and _inline_type(file.name) is None:
+        raise AppError("not_inline", "Only pictures can be shown inline", 422)
     token = jwt.encode(
         {
             "vid": str(v.id),
             "uid": str(user.id),
+            "inl": inline,
             "exp": clock.now() + timedelta(seconds=settings.download_url_seconds),
         },
         settings.secret_key,
         algorithm="HS256",
     )
-    audit.record(db, user.id, "file.download_link", "file", file.id, version=v.version)
+    if not inline:  # pictures shown in the chat are not downloads
+        audit.record(db, user.id, "file.download_link", "file", file.id, version=v.version)
     await db.commit()
     return DownloadUrl(
         url=f"/api/v1/files/download?token={token}", expires_in=settings.download_url_seconds
@@ -117,15 +125,32 @@ async def download(token: str, db: DB) -> StreamingResponse:
     if version is None or file is None:
         raise AppError("not_found", "File not found", 404)
 
+    picture = _inline_type(file.name) if claims.get("inl") else None
     headers = {
-        # Always a download, never rendered inline: uploaded content cannot run in our origin.
-        "Content-Disposition": f"attachment; filename*=UTF-8''{quote(file.name)}",
+        # Downloads are never rendered; pictures (raster formats only, never SVG) may be shown,
+        # in a sandbox with no script, so uploaded content cannot run in our origin.
+        "Content-Disposition": f"{'inline' if picture else 'attachment'}; "
+        f"filename*=UTF-8''{quote(file.name)}",
         "Content-Length": str(version.size),
         "X-Content-Type-Options": "nosniff",
-        "Cache-Control": "private, no-store",
+        "Content-Security-Policy": "default-src 'none'; sandbox",
+        "Cache-Control": "private, max-age=300" if picture else "private, no-store",
     }
     return StreamingResponse(
         get_storage().open(version.storage_key),
-        media_type="application/octet-stream",
+        media_type=picture or "application/octet-stream",
         headers=headers,
     )
+
+
+INLINE_TYPES = {
+    "png": "image/png",
+    "jpg": "image/jpeg",
+    "jpeg": "image/jpeg",
+    "gif": "image/gif",
+    "webp": "image/webp",
+}
+
+
+def _inline_type(name: str) -> str | None:
+    return INLINE_TYPES.get(name.rsplit(".", 1)[-1].lower()) if "." in name else None

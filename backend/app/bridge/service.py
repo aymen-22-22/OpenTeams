@@ -21,13 +21,14 @@ from app.bridge.parse import ParsedEmail, parse_email
 from app.chat.access import is_member
 from app.chat.events import commit_and_publish
 from app.chat.models import Conversation, Message
+from app.chat.outs import message_out
 from app.chat.router import notify_for_message
-from app.chat.schemas import MAX_BODY, MessageOut
+from app.chat.schemas import MAX_BODY
 from app.core import clock
 from app.core.db import SessionLocal
 from app.core.errors import AppError
 from app.core.settings import get_settings
-from app.files.models import File
+from app.files.models import File, FileVersion
 from app.files.schemas import FileOut
 from app.files.service import max_bytes, store_file
 from app.reminders.notify import push
@@ -109,12 +110,9 @@ async def _post(
             record.skipped_attachments += 1
     record.attachments = len(files)
 
-    parts = [p for p in (email.subject, email.text) if p]
-    if files:
-        parts.append("📎 " + ", ".join(f.name for f in files))
-    if not parts:
+    body = "\n\n".join(p for p in (email.subject, email.text) if p)[:MAX_BODY]
+    if not body and not files:
         raise Rejected("empty")
-    body = "\n\n".join(parts)[:MAX_BODY]
 
     message = Message(
         conversation_id=conversation.id, author_id=sender.id, body=body, via_email=True
@@ -123,11 +121,21 @@ async def _post(
     conversation.updated_at = clock.now()
     await db.flush()
     await db.refresh(message)
+    for f in files:  # shown as attachments of this message (the version just stored)
+        version = await db.scalar(
+            select(FileVersion).where(
+                FileVersion.file_id == f.id, FileVersion.version == f.current_version
+            )
+        )
+        if version is not None:
+            version.message_id = message.id
+    await db.flush()
     record.status, record.message_id = InboundStatus.POSTED, message.id
     db.add(record)
     audit.record(db, sender.id, "email_bridge.posted", "message", message.id, files=len(files))
-    created = await notify_for_message(db, conversation, sender, body)
-    out = MessageOut.of(message)
+    summary = body or "📎 " + ", ".join(f.name for f in files)
+    created = await notify_for_message(db, conversation, sender, summary)
+    out = await message_out(db, message)
     await commit_and_publish(db, conversation.id, "message.created", out.model_dump(mode="json"))
     for file in files:
         data = FileOut.model_validate(file).model_dump(mode="json")

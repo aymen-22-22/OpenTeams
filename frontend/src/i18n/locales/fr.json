@@ -58,7 +58,9 @@
     "attachments": "Fichiers à envoyer",
     "removeFile": "Retirer {{name}}",
     "dropFiles": "Déposez les fichiers pour les joindre",
-    "keysHint": "Entrée pour envoyer · Maj+Entrée pour aller à la ligne"
+    "keysHint": "Entrée pour envoyer · Maj+Entrée pour aller à la ligne",
+    "openPicture": "Ouvrir l'image {{name}}",
+    "sentFiles": "Pièces jointes"
   },
   "ai": {
     "label": "IA de {{name}}",

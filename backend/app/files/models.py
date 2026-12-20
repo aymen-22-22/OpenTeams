@@ -32,3 +32,8 @@ class FileVersion(Base):
     uploaded_by: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("users.id", ondelete="SET NULL")
     )
+    # The message this version was sent with (None: uploaded from the Files tab). A version,
+    # not the file: re-sending "photo.png" adds a version and the old message keeps its own.
+    message_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("messages.id", ondelete="SET NULL"), index=True
+    )

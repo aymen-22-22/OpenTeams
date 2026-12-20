@@ -1,5 +1,6 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query'
 
+import type { ChatFile } from '@/features/files/api'
 import { api } from '@/lib/api'
 
 export interface Message {
@@ -13,6 +14,7 @@ export interface Message {
   edited_at: string | null
   deleted: boolean
   via_email?: boolean // posted by the email bridge
+  files?: ChatFile[] // sent with the message
 }
 
 export interface Conversation {
@@ -82,10 +84,10 @@ export function upsertMessage(data: MessagesData | undefined, message: Message):
 export function useSendMessage(conversationId: string) {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: (input: { body: string; reply_to_id?: string | null; key: string }) =>
+    mutationFn: (input: { body: string; file_ids?: string[]; reply_to_id?: string | null; key: string }) =>
       api<Message>(`/conversations/${conversationId}/messages`, {
         method: 'POST',
-        body: { body: input.body, reply_to_id: input.reply_to_id ?? null },
+        body: { body: input.body, file_ids: input.file_ids ?? [], reply_to_id: input.reply_to_id ?? null },
         headers: { 'Idempotency-Key': input.key },
       }),
     onSuccess: (message) => {

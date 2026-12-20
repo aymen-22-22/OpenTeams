@@ -6,6 +6,7 @@ import { Avatar } from '@/components/ui/avatar'
 import { cn } from '@/lib/utils'
 
 import type { Message } from './api'
+import { Attachments } from './Attachments'
 import { renderMentions } from './mentions'
 
 interface Props {
@@ -36,6 +37,8 @@ function ActionButton({ label, onClick, danger, children }: { label: string; onC
 
 export function MessageItem({ message, mine, authorName, replyTo, pinned, grouped = false, mentionNames = [], myName = '', ...actions }: Props) {
   const { t, i18n } = useTranslation()
+  const files = message.files ?? []
+  const hasText = message.body.trim() !== ''
   const time = new Intl.DateTimeFormat(i18n.language, { hour: '2-digit', minute: '2-digit' }).format(new Date(message.created_at))
 
   return (
@@ -56,7 +59,7 @@ export function MessageItem({ message, mine, authorName, replyTo, pinned, groupe
         )}
         <span className="sr-only">{grouped && `${authorName} · ${time}`}</span>
 
-        <div title={grouped ? time : undefined}
+        {(hasText || replyTo || message.deleted) && <div title={grouped ? time : undefined}
           className={cn(
             'relative rounded-2xl px-3.5 py-2 text-[15px] leading-relaxed shadow-xs',
             mine ? 'bg-accent text-accent-foreground' : 'bg-muted text-foreground',
@@ -75,7 +78,8 @@ export function MessageItem({ message, mine, authorName, replyTo, pinned, groupe
               {renderMentions(message.body, [...mentionNames, myName].filter(Boolean), myName)}
             </p>
           )}
-        </div>
+        </div>}
+        {!message.deleted && files.length > 0 && <Attachments files={files} align={mine ? 'end' : 'start'} />}
         {(message.edited_at && !message.deleted) || pinned || message.via_email ? (
           <span className="flex items-center gap-1.5 px-1 text-[11px] text-muted-foreground">
             {message.via_email && <><Mail className="size-3" aria-hidden /><span>{t('chat.viaEmail')}</span></>}

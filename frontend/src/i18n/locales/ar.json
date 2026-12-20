@@ -58,7 +58,9 @@
     "attachments": "ملفات للإرسال",
     "removeFile": "إزالة {{name}}",
     "dropFiles": "أفلت الملفات لإرفاقها",
-    "keysHint": "Enter للإرسال · Shift+Enter لسطر جديد"
+    "keysHint": "Enter للإرسال · Shift+Enter لسطر جديد",
+    "openPicture": "فتح الصورة {{name}}",
+    "sentFiles": "المرفقات"
   },
   "ai": {
     "label": "الذكاء الاصطناعي لـ {{name}}",

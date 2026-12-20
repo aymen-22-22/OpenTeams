@@ -38,7 +38,7 @@ class FakeXHR {
 const sentBodies = (fetchMock: ReturnType<typeof mockApi>) =>
   fetchMock.mock.calls
     .filter(([url, init]) => String(url).endsWith('/c1/messages') && init?.method === 'POST')
-    .map(([, init]) => JSON.parse(String(init!.body)).body)
+    .map(([, init]) => JSON.parse(String(init!.body)))
 
 beforeEach(async () => {
   await i18n.changeLanguage('fr')
@@ -51,7 +51,7 @@ afterEach(() => vi.unstubAllGlobals())
 
 const ROUTES = { ...LOGGED_IN, 'POST /conversations/c1/messages': { status: 201, body: message(3, 'ok', 'me') } }
 
-test('attach files with the paperclip: uploaded on send, listed in the message', async () => {
+test('attach files with the paperclip: uploaded on send, attached to the message', async () => {
   const fetchMock = mockApi(ROUTES)
   renderApp()
   await openChat()
@@ -61,7 +61,7 @@ test('attach files with the paperclip: uploaded on send, listed in the message',
   expect(within(chips).getByText('devis.pdf')).toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Envoyer' })).toBeEnabled() // a file alone can be sent
   await userEvent.type(screen.getByLabelText('Écrire un message…'), 'Voici le devis{Enter}')
-  await waitFor(() => expect(sentBodies(fetchMock)).toEqual(['Voici le devis\n\n📎 devis.pdf']))
+  await waitFor(() => expect(sentBodies(fetchMock)).toEqual([{ body: 'Voici le devis', file_ids: ['f9'], reply_to_id: null }]))
   expect(FakeXHR.sent).toEqual(['devis.pdf'])
   await waitFor(() => expect(screen.queryByRole('list', { name: 'Fichiers à envoyer' })).not.toBeInTheDocument())
 })
@@ -75,7 +75,7 @@ test('a refused file stays with its error; the others are sent', async () => {
     new File(['MZ'], 'setup.exe'),
   ])
   await userEvent.click(screen.getByRole('button', { name: 'Envoyer' }))
-  await waitFor(() => expect(sentBodies(fetchMock)).toEqual(['📎 plan.pdf']))
+  await waitFor(() => expect(sentBodies(fetchMock)).toEqual([{ body: '', file_ids: ['f9'], reply_to_id: null }]))
   const chips = await screen.findByRole('list', { name: 'Fichiers à envoyer' })
   expect(within(chips).getByText('Type de fichier non autorisé.')).toBeInTheDocument()
   await userEvent.click(within(chips).getByRole('button', { name: 'Retirer setup.exe' }))
@@ -103,4 +103,22 @@ test('the keyboard hint is shown under the box', async () => {
   renderApp()
   await openChat()
   expect(screen.getByText('Entrée pour envoyer · Maj+Entrée pour aller à la ligne')).toBeInTheDocument()
+})
+
+test('files sent with a message: pictures as thumbnails, other files as icons', async () => {
+  const pic = { id: 'p1', conversation_id: 'c1', name: 'photo.png', kind: 'image', size: 10, current_version: 1, updated_at: '2026-01-05T09:00:00Z' }
+  const doc = { ...pic, id: 'd1', name: 'devis.pdf', kind: 'pdf' }
+  mockApi({
+    ...ROUTES,
+    'GET /conversations/c1/messages': { status: 200, body: { items: [message(1, '', 'u1', { files: [pic, doc] })], next_cursor: null } },
+    'GET /files/p1/download-url?inline=true&version=1': { status: 200, body: { url: '/api/v1/files/download?token=abc', expires_in: 300 } },
+  })
+  renderApp()
+  await openChat()
+  const group = await screen.findByRole('group', { name: 'Pièces jointes' })
+  const picture = await within(group).findByRole('img', { name: 'photo.png' })
+  expect(picture).toHaveAttribute('src', '/api/v1/files/download?token=abc')
+  expect(within(group).getByRole('link', { name: "Ouvrir l'image photo.png" })).toHaveAttribute('target', '_blank')
+  expect(within(group).getByRole('button', { name: 'devis.pdf' })).toBeInTheDocument() // icon tile, name on hover
+  expect(within(group).queryByText('devis.pdf')).not.toBeInTheDocument()
 })

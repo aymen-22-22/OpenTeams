@@ -1,9 +1,10 @@
 import uuid
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app.chat.models import ConversationType, Message
+from app.files.schemas import FileOut
 
 MAX_BODY = 10_000
 
@@ -21,6 +22,7 @@ class MessageOut(BaseModel):
     edited_at: datetime | None
     deleted: bool
     via_email: bool = False
+    files: list[FileOut] = []  # attachments sent with the message
 
     @classmethod
     def of(cls, m: Message) -> "MessageOut":
@@ -44,8 +46,16 @@ class MessagePage(BaseModel):
 
 
 class MessageCreate(BaseModel):
-    body: str = Field(min_length=1, max_length=MAX_BODY)
+    body: str = Field(default="", max_length=MAX_BODY)
     reply_to_id: uuid.UUID | None = None
+    # Files already uploaded to this conversation by the sender, attached to this message
+    file_ids: list[uuid.UUID] = Field(default=[], max_length=10)
+
+    @model_validator(mode="after")
+    def _not_empty(self) -> "MessageCreate":
+        if not self.body.strip() and not self.file_ids:
+            raise ValueError("A message needs text or at least one file")
+        return self
 
 
 class MessageUpdate(BaseModel):

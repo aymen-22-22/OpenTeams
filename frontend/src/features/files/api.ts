@@ -45,7 +45,7 @@ export async function uploadFile(conversationId: string, file: File, onProgress:
   })
 }
 
-export async function downloadFile(fileId: string) {
-  const { url } = await api<{ url: string }>(`/files/${fileId}/download-url`)
+export async function downloadFile(fileId: string, version?: number) {
+  const { url } = await api<{ url: string }>(`/files/${fileId}/download-url${version ? `?version=${version}` : ''}`)
   window.location.assign(url) // served as an attachment: the page stays open
 }

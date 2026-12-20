@@ -17,6 +17,7 @@ from app.chat.models import (
     MessageRead,
     Pin,
 )
+from app.chat.outs import message_out, message_outs
 from app.chat.schemas import (
     ConversationOut,
     DirectCreate,
@@ -29,6 +30,7 @@ from app.chat.schemas import (
 )
 from app.core import clock
 from app.core.errors import AppError
+from app.files.models import File, FileVersion
 from app.reminders.models import Notification, NotificationType
 from app.reminders.notify import notify, push
 from app.users.models import User
@@ -71,7 +73,7 @@ async def _conversation_out(db: DB, conversation: Conversation, me: uuid.UUID) -
         type=conversation.type,
         title=conversation.title,
         member_ids=member_ids,
-        last_message=MessageOut.of(last) if last else None,
+        last_message=await message_out(db, last) if last else None,
         unread_count=unread or 0,
         last_read_seq=read_seq,
     )
@@ -140,7 +142,7 @@ async def list_messages(
     has_more = len(rows) > limit
     rows = rows[:limit]
     return MessagePage(
-        items=[MessageOut.of(m) for m in reversed(rows)],
+        items=await message_outs(db, list(reversed(rows))),
         next_cursor=rows[-1].seq if has_more else None,
     )
 
@@ -165,7 +167,7 @@ async def send_message(
         if existing is not None:
             if existing.conversation_id != conversation_id:
                 raise AppError("idempotency_conflict", "Idempotency key already used", 409)
-            return MessageOut.of(existing)  # replay: same result, nothing new
+            return await message_out(db, existing)  # replay: same result, nothing new
 
     if body.reply_to_id is not None:
         parent = await db.get(Message, body.reply_to_id)
@@ -186,12 +188,44 @@ async def send_message(
     except IntegrityError as exc:  # same key sent twice at the same moment
         raise AppError("idempotency_conflict", "Duplicate message", 409) from exc
     await db.refresh(message)
-    out = MessageOut.of(message)
-    created = await notify_for_message(db, conversation, user, body.body)
+    files = await _attach_files(db, message, body.file_ids, user.id)
+    out = await message_out(db, message)
+    summary = body.body.strip() or "📎 " + ", ".join(f.name for f in files)
+    created = await notify_for_message(db, conversation, user, summary)
     await commit_and_publish(db, conversation_id, "message.created", out.model_dump(mode="json"))
     await push(db, created)
     response.status_code = 201
     return out
+
+
+async def _attach_files(
+    db: DB, message: Message, file_ids: list[uuid.UUID], user_id: uuid.UUID
+) -> list[File]:
+    """Attach the latest version of each file: only the sender's own uploads in this
+    conversation, not already sent with another message."""
+    if not file_ids:
+        return []
+    rows = (
+        await db.execute(
+            select(File, FileVersion)
+            .join(
+                FileVersion,
+                (FileVersion.file_id == File.id) & (FileVersion.version == File.current_version),
+            )
+            .where(
+                File.id.in_(file_ids),
+                File.conversation_id == message.conversation_id,
+                FileVersion.uploaded_by == user_id,
+                FileVersion.message_id.is_(None),
+            )
+        )
+    ).all()
+    if len(rows) != len(set(file_ids)):
+        raise AppError("invalid_files", "Some files cannot be attached to this message", 422)
+    for _, version in rows:
+        version.message_id = message.id
+    await db.flush()
+    return [f for f, _ in rows]
 
 
 async def notify_for_message(
@@ -244,7 +278,7 @@ async def edit_message(
     message.body = body.body
     message.edited_at = clock.now()
     await db.flush()
-    out = MessageOut.of(message)
+    out = await message_out(db, message)
     await commit_and_publish(
         db, message.conversation_id, "message.updated", out.model_dump(mode="json")
     )
@@ -290,9 +324,11 @@ async def list_pins(conversation_id: uuid.UUID, user: CurrentUser, db: DB) -> li
         .where(Pin.conversation_id == conversation_id, Message.deleted_at.is_(None))
         .order_by(Pin.created_at.desc())
     )
+    pairs = list(rows)
+    outs = await message_outs(db, [m for _, m in pairs])
     return [
-        PinOut(message=MessageOut.of(m), pinned_by=p.pinned_by, pinned_at=p.created_at)
-        for p, m in rows
+        PinOut(message=out, pinned_by=p.pinned_by, pinned_at=p.created_at)
+        for (p, _), out in zip(pairs, outs, strict=True)
     ]
 
 

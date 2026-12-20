@@ -11,7 +11,8 @@ const ICONS = {
 } as const
 
 /** File tile: icon only. The name is exposed via tooltip and aria-label, never as visible text. */
-export function FileIcon({ file }: { file: Pick<ChatFile, 'id' | 'name' | 'kind' | 'current_version'> }) {
+/** `version`: open that version (a message's attachment) instead of the latest one. */
+export function FileIcon({ file, version }: { file: Pick<ChatFile, 'id' | 'name' | 'kind' | 'current_version'>; version?: number }) {
   const { Icon, color } = ICONS[file.kind]
   const title = file.current_version > 1 ? `${file.name} (v${file.current_version})` : file.name
   return (
@@ -19,7 +20,7 @@ export function FileIcon({ file }: { file: Pick<ChatFile, 'id' | 'name' | 'kind'
       type="button"
       title={title}
       aria-label={file.name}
-      onClick={() => void downloadFile(file.id)}
+      onClick={() => void downloadFile(file.id, version)}
       className={`flex size-12 items-center justify-center rounded-xl ring-1 ring-border transition-[transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-md ${color}`}
     >
       <Icon className="size-6" aria-hidden />
