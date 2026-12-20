@@ -30,6 +30,7 @@ import { api } from '@/lib/api'
 import { cn } from '@/lib/utils'
 
 import { CallOverlay } from '@/features/calls/CallOverlay'
+import { NotifyPrompt } from '@/features/notifications/NotifyPrompt'
 
 import { ConversationArea, type ConversationTab } from './ConversationArea'
 import { PeoplePanel, type Activity, type Page } from './PeoplePanel'
@@ -291,6 +292,7 @@ export function AppShell({ me }: { me: User }) {
       )}
       {meetingChat && <MeetingForm people={people} conversationId={meetingChat} onDone={() => setMeetingChat(null)} />}
       <CallOverlay />
+      {view.kind !== 'preferences' && <NotifyPrompt />}
       {reminderDraft && <ReminderForm initial={reminderDraft} onDone={() => setReminderDraft(null)} />}
       {taskDraft && (
         <TaskForm

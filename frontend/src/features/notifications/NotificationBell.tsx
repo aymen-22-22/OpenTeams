@@ -7,6 +7,7 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { cn } from '@/lib/utils'
 
 import { useMarkRead, useNotifications, type AppNotification } from './api'
+import { setIconBadge } from './pwa'
 
 const TYPE_ICON: Record<string, LucideIcon> = {
   message: MessageSquare, mention: AtSign, reminder: Bell, file: FileText, task: CheckSquare,
@@ -30,6 +31,7 @@ export function NotificationBell({ onNavigate }: { onNavigate: (link: string) =>
   const [open, setOpen] = useState(false)
   const [now, setNow] = useState(() => Date.now())
   const unread = data?.unread ?? 0
+  useEffect(() => { if (data) setIconBadge(unread) }, [data, unread]) // count on the app icon
   const rootRef = useRef<HTMLDivElement>(null)
 
   // Close on Escape or on a click outside the panel.

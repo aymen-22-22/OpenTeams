@@ -690,5 +690,19 @@
     "failedHint": "Vérifiez votre connexion, puis réessayez. Si le problème continue, l'administrateur doit vérifier le serveur d'appels.",
     "close": "Fermer",
     "reconnecting": "Reconnexion…"
+  },
+  "notifyPrompt": {
+    "label": "Notifications",
+    "title": "Ne manquez aucun message",
+    "text": "Recevez une notification sur cet appareil quand on vous écrit, vous appelle ou vous assigne une tâche, même quand SDG Teams est fermé.",
+    "iphone": "Sur iPhone, les notifications fonctionnent une fois SDG Teams ajouté à l'écran d'accueil :",
+    "iphoneStep1": "Touchez Partager",
+    "iphoneStep2": "Choisissez « Sur l'écran d'accueil », puis « Ajouter ».",
+    "iphoneStep3": "Ouvrez SDG Teams depuis la nouvelle icône et activez les notifications.",
+    "shareIcon": "icône Partager",
+    "enable": "Activer",
+    "install": "Installer l'application",
+    "later": "Plus tard",
+    "close": "Fermer"
   }
 }

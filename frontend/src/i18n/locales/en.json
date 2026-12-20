@@ -690,5 +690,19 @@
     "failedHint": "Check your connection and try again. If it keeps failing, the administrator should check the call server.",
     "close": "Close",
     "reconnecting": "Reconnecting…"
+  },
+  "notifyPrompt": {
+    "label": "Notifications",
+    "title": "Never miss a message",
+    "text": "Get a notification on this device when someone writes to you, calls you or assigns you a task, even when SDG Teams is closed.",
+    "iphone": "On iPhone, notifications work once SDG Teams is on the home screen:",
+    "iphoneStep1": "Tap Share",
+    "iphoneStep2": "Choose “Add to Home Screen”, then “Add”.",
+    "iphoneStep3": "Open SDG Teams from the new icon and turn notifications on.",
+    "shareIcon": "Share icon",
+    "enable": "Turn on",
+    "install": "Install the app",
+    "later": "Later",
+    "close": "Close"
   }
 }

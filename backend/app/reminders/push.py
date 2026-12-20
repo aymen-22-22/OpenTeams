@@ -7,6 +7,7 @@ import asyncio
 import base64
 import json
 import logging
+import uuid
 from datetime import datetime, timedelta
 from typing import Annotated, Any
 from urllib.parse import urlsplit
@@ -15,15 +16,16 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 from fastapi import APIRouter, Header
 from pywebpush import WebPushException, webpush  # type: ignore[import-untyped]
-from sqlalchemy import delete, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.admin.org import email_brand
 from app.auth.deps import DB, CurrentUser
 from app.core import clock
 from app.core.db import SessionLocal
 from app.core.errors import AppError
 from app.core.settings import get_settings
-from app.reminders.models import PushItem, PushSubscription
+from app.reminders.models import Notification, PushItem, PushSubscription
 from app.reminders.schemas import PushConfig, PushEndpoint, PushSubscriptionIn
 from app.users import presence
 
@@ -133,7 +135,7 @@ async def test_push(user: CurrentUser, db: DB) -> None:
     db.add(
         PushItem(
             user_id=user.id,
-            title="OpenTeams",
+            title=(await email_brand(db)).name,
             body="✓",
             link="/preferences",
             force=True,
@@ -146,9 +148,25 @@ async def test_push(user: CurrentUser, db: DB) -> None:
 # --- sending ---------------------------------------------------------------------------
 
 
-def _payload(item: PushItem) -> str:
+def _payload(item: PushItem, unread: int) -> str:
     # The link is also the tag: new alerts for the same conversation replace the old one.
-    return json.dumps({"title": item.title, "body": item.body, "link": item.link, "tag": item.link})
+    # `badge`: unread notifications, shown on the app icon (installed app on iPhone/Android).
+    return json.dumps(
+        {
+            "title": item.title,
+            "body": item.body,
+            "link": item.link,
+            "tag": item.link,
+            "badge": unread,
+        }
+    )
+
+
+async def _unread(db: AsyncSession, user_id: uuid.UUID) -> int:
+    count = await db.scalar(
+        select(func.count()).where(Notification.user_id == user_id, Notification.read_at.is_(None))
+    )
+    return count or 0
 
 
 async def _deliver(db: AsyncSession, sub: PushSubscription, data: str) -> bool:
@@ -195,7 +213,7 @@ async def send_push(now: datetime) -> int:
             devices = await db.scalars(
                 select(PushSubscription).where(PushSubscription.user_id == item.user_id)
             )
-            data = _payload(item)
+            data = _payload(item, await _unread(db, item.user_id))
             for sub in list(devices):
                 reached += await _deliver(db, sub, data)
         await db.commit()

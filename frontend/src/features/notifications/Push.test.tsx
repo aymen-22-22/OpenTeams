@@ -1,5 +1,5 @@
 import { QueryClient } from '@tanstack/react-query'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 import { App } from '@/app/App'
@@ -150,4 +150,49 @@ test('signing out stops push on this device', async () => {
   await disablePush()
   expect(subscription.unsubscribe).toHaveBeenCalled()
   expect(calls(fetchMock, 'DELETE', '/push/subscriptions')).toHaveLength(1)
+})
+
+describe('prompt in the app', () => {
+  afterEach(() => localStorage.clear())
+
+  test('offers to turn notifications on; "Plus tard" hides it for a while', async () => {
+    fakeBrowser()
+    const fetchMock = mockApi(routes())
+    renderApp()
+    const prompt = await screen.findByRole('complementary', { name: 'Notifications' })
+    expect(prompt).toHaveTextContent('Ne manquez aucun message')
+    await userEvent.click(within(prompt).getByRole('button', { name: 'Activer' }))
+    await waitFor(() => expect(calls(fetchMock, 'POST', '/push/subscriptions')).toHaveLength(1))
+    await waitFor(() => expect(screen.queryByRole('complementary', { name: 'Notifications' })).not.toBeInTheDocument())
+  })
+
+  test('"Plus tard" is remembered on this device', async () => {
+    fakeBrowser()
+    mockApi(routes())
+    const { unmount } = renderApp()
+    await userEvent.click(await screen.findByRole('button', { name: 'Plus tard' }))
+    expect(screen.queryByRole('complementary', { name: 'Notifications' })).not.toBeInTheDocument()
+    unmount()
+    renderApp()
+    await screen.findByRole('button', { name: /Notifications/ })
+    expect(screen.queryByRole('complementary', { name: 'Notifications' })).not.toBeInTheDocument()
+  })
+
+  test('on iPhone in Safari: how to add the app to the home screen', async () => {
+    const ua = vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)')
+    mockApi(routes())
+    renderApp()
+    const prompt = await screen.findByRole('complementary', { name: 'Notifications' })
+    expect(prompt).toHaveTextContent("Sur l'écran d'accueil")
+    expect(within(prompt).queryByRole('button', { name: 'Activer' })).not.toBeInTheDocument()
+    ua.mockRestore()
+  })
+
+  test('nothing when the server has no push keys', async () => {
+    fakeBrowser()
+    mockApi(routes(null))
+    renderApp()
+    await screen.findByRole('button', { name: /Notifications/ })
+    expect(screen.queryByRole('complementary', { name: 'Notifications' })).not.toBeInTheDocument()
+  })
 })

@@ -13,6 +13,7 @@ import { createRoot } from 'react-dom/client'
 
 import { App } from './app/App'
 import { registerServiceWorker } from './features/notifications/push'
+import { captureInstallPrompt } from './features/notifications/pwa'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -21,3 +22,4 @@ createRoot(document.getElementById('root')!).render(
 )
 
 void registerServiceWorker() // push notifications (see public/sw.js)
+captureInstallPrompt() // our own "Install app" button

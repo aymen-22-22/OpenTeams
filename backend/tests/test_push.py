@@ -251,6 +251,7 @@ async def test_push_is_encrypted_signed_and_delivered(
             "body": "Amina",
             "link": f"/tasks/{task_id}",
             "tag": f"/tasks/{task_id}",
+            "badge": 1,  # Lucas's unread notifications, for the app icon
         }
         assert headers["Content-Encoding"] == "aes128gcm" and headers["TTL"] == str(
             push.PUSH_TTL_SECONDS
@@ -329,7 +330,8 @@ async def test_test_push_reaches_my_devices_even_when_online(
     await presence.set_status(pair.lucas_user.id, "online")
     assert (await pair.lucas.post("/api/v1/push/test")).status_code == 202
     assert await push.send_push(fake_clock()) == 1
-    assert device.decrypt(service.requests[0][1])["link"] == "/preferences"
+    test = device.decrypt(service.requests[0][1])
+    assert test["link"] == "/preferences" and test["title"] == "OpenTeams"  # organization name
 
 
 async def test_job_does_nothing_when_push_is_off(

@@ -13,14 +13,21 @@ self.addEventListener('push', (event) => {
   }
   const link = typeof data.link === 'string' && data.link.startsWith('/') ? data.link : '/'
   event.waitUntil(
-    self.registration.showNotification(data.title || 'OpenTeams', {
-      body: data.body || '',
-      tag: data.tag || link, // a newer alert for the same conversation replaces the older one
-      renotify: true,
-      icon: '/icon-192.png',
-      badge: '/icon-192.png',
-      data: { link },
-    }),
+    Promise.all([
+      self.registration.showNotification(data.title || 'SDG Teams', {
+        body: data.body || '',
+        tag: data.tag || link, // a newer alert for the same conversation replaces the older one
+        renotify: true,
+        icon: '/icon-192.png',
+        badge: '/badge-96.png', // Android status bar: white mark on transparent
+        vibrate: [80, 40, 80],
+        data: { link },
+      }),
+      // Unread count on the app icon (installed app on iPhone and Android).
+      typeof data.badge === 'number' && self.navigator.setAppBadge
+        ? self.navigator.setAppBadge(data.badge).catch(() => undefined)
+        : undefined,
+    ]),
   )
 })
 
