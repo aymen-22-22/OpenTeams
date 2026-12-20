@@ -99,8 +99,12 @@ the server over UDP, not through the HTTPS proxy.
 2. Router: forward **UDP 7882** and **TCP 7881** to the server (TCP is the fallback for networks
    that block UDP). The reverse proxy only needs WebSocket enabled, as for the chat.
 3. `docker compose up -d`, then open a conversation: the *Video call* button appears.
+4. Larger network buffers for video (LiveKit warns "UDP receive buffer is too small" otherwise):
+   `printf 'net.core.rmem_max=5000000\nnet.core.wmem_max=5000000\n' > /etc/sysctl.d/99-livekit.conf && sysctl --system`
 
-LiveKit finds the public IP itself (`use_external_ip` in `livekit.yaml`). If people outside the
+LiveKit finds the public IP itself (`use_external_ip` in `livekit.yaml`). The log line
+"could not validate external IP" means its test packet through the router did not come back:
+check the port forwards. If people outside the
 office connect but people inside the office get no video, the router does not support
 "NAT loopback" (hairpin NAT): turn it on, or ask for help to set up split DNS.
 
