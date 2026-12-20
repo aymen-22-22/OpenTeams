@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "OpenTeams",
+    "name": "SDG Teams",
     "language": "Langue",
     "theme": "Basculer le thème",
     "search": "Rechercher",
@@ -207,7 +207,7 @@
     "invalid": "E-mail ou mot de passe incorrect.",
     "rateLimited": "Trop de tentatives. Réessayez dans quelques minutes.",
     "failed": "Connexion impossible. Réessayez.",
-    "tagline": "Votre équipe, au même endroit.",
+    "tagline": "Construire ensemble un avenir digital sécurisé.",
     "pitch": "Messages, fichiers, tâches et calendrier sur vos propres serveurs : la fin des boîtes mail débordantes.",
     "f1": "Discussions en temps réel et canaux d'équipe",
     "f2": "Tâches en kanban avec une discussion par tâche",
@@ -482,7 +482,7 @@
     "create": "Créer une adresse e-mail",
     "copy": "Copier l'adresse",
     "copied": "Adresse copiée",
-    "hint": "Seuls les membres de cette conversation peuvent y écrire, depuis leur adresse e-mail OpenTeams. Transférez ou mettez en copie cette adresse.",
+    "hint": "Seuls les membres de cette conversation peuvent y écrire, depuis leur adresse e-mail SDG Teams. Transférez ou mettez en copie cette adresse.",
     "replace": "Nouvelle adresse",
     "replaceWarning": "L'adresse actuelle cessera de fonctionner immédiatement.",
     "replaceConfirm": "Remplacer l'adresse"
@@ -495,10 +495,10 @@
     "test": "Envoyer un test",
     "testSent": "Notification de test envoyée.",
     "state": {
-      "on": "Activées : vous recevez une alerte même quand OpenTeams est fermé (sauf si vous êtes déjà dans l'application).",
-      "off": "Recevez une alerte sur ce navigateur ou ce téléphone, même quand OpenTeams est fermé.",
+      "on": "Activées : vous recevez une alerte même quand SDG Teams est fermé (sauf si vous êtes déjà dans l'application).",
+      "off": "Recevez une alerte sur ce navigateur ou ce téléphone, même quand SDG Teams est fermé.",
       "denied": "Les notifications sont bloquées pour ce site. Autorisez-les dans les réglages du navigateur, puis revenez ici.",
-      "unsupported": "Ce navigateur ne permet pas les notifications. Sur iPhone, ajoutez d'abord OpenTeams à l'écran d'accueil (Partager → Sur l'écran d'accueil).",
+      "unsupported": "Ce navigateur ne permet pas les notifications. Sur iPhone, ajoutez d'abord SDG Teams à l'écran d'accueil (Partager → Sur l'écran d'accueil).",
       "unavailable": ""
     },
     "failed": "Impossible d'activer les notifications sur cet appareil. Réessayez plus tard."

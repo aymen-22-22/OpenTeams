@@ -39,7 +39,7 @@ class OrgSettings(Base):
     mail_from: Mapped[str] = mapped_column(String(320), default="")
     # Branding of emails (and of the app later)
     brand_name: Mapped[str] = mapped_column(String(120), default="")
-    brand_color: Mapped[str] = mapped_column(String(7), default="")  # "#0F766E"
+    brand_color: Mapped[str] = mapped_column(String(7), default="")  # "#0B2240"
     brand_footer: Mapped[str] = mapped_column(Text, default="")
     logo: Mapped[bytes | None] = mapped_column(LargeBinary)
     logo_type: Mapped[str] = mapped_column(String(40), default="")

@@ -3,7 +3,7 @@
 from dataclasses import dataclass, field
 from typing import Any
 
-DEFAULT_COLOR = "#0F766E"
+DEFAULT_COLOR = "#0B2240"
 
 
 @dataclass(frozen=True)

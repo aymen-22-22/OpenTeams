@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600" role="img" aria-label="pixel mosaic, top-right corner">
+<title>pixel mosaic, top-right corner</title>
+<defs>
+<linearGradient id="hero" x1="0" y1="0" x2="1" y2="0.55"><stop offset="0" stop-color="#06296A"/><stop offset="0.22" stop-color="#03204A"/><stop offset="0.58" stop-color="#021835"/><stop offset="1" stop-color="#011632"/></linearGradient>
+<linearGradient id="navyg" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#0E2A52"/><stop offset="0.55" stop-color="#0B2240"/><stop offset="1" stop-color="#071A3D"/></linearGradient>
+<linearGradient id="cob" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1A75FF"/><stop offset="1" stop-color="#0052D6"/></linearGradient>
+<linearGradient id="mos" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0A6CFF"/><stop offset="1" stop-color="#0052D6"/></linearGradient>
+<linearGradient id="beam" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0066FF" stop-opacity="0.55"/><stop offset="0.55" stop-color="#0066FF" stop-opacity="0.12"/><stop offset="0.75" stop-color="#0066FF" stop-opacity="0"/></linearGradient>
+<linearGradient id="beam2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0066FF" stop-opacity="0.18"/><stop offset="0.6" stop-color="#0066FF" stop-opacity="0"/></linearGradient>
+<pattern id="patw" width="48" height="48" patternUnits="userSpaceOnUse"><path transform="translate(12 12) scale(0.2857)" fill="#FFFFFF" fill-opacity="0.05" fill-rule="evenodd" d="M0 0 H72 V48 H48 V72 H0 Z M24 24 H48 V48 H24 Z"/></pattern>
+<pattern id="patn" width="48" height="48" patternUnits="userSpaceOnUse"><path transform="translate(12 12) scale(0.2857)" fill="#0B2240" fill-opacity="0.07" fill-rule="evenodd" d="M0 0 H72 V48 H48 V72 H0 Z M24 24 H48 V48 H24 Z"/></pattern>
+</defs>
+<rect x="360" y="0" width="120" height="108" fill="#0066FF" fill-opacity="0.3"/><rect x="480" y="0" width="120" height="108" fill="#0066FF" fill-opacity="0.14"/><rect x="480" y="108" width="120" height="150" fill="url(#mos)"/><rect x="360" y="108" width="120" height="150" fill="#0066FF" fill-opacity="0.18"/><rect x="300" y="180" width="60" height="78" fill="#0066FF" fill-opacity="0.38"/><rect x="420" y="258" width="60" height="60" fill="#0066FF" fill-opacity="0.14"/><rect x="540" y="258" width="60" height="84" fill="#0066FF" fill-opacity="0.42"/>
+</svg>

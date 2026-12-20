@@ -163,7 +163,7 @@ export function AppShell({ me }: { me: User }) {
     <div className="flex h-dvh flex-col bg-background">
       <div className="flex min-h-0 flex-1">
         {/* Sidebar: brand, pages, channels, people */}
-        <div className={cn(column === 'people' ? 'flex' : 'hidden', 'w-full shrink-0 flex-col overflow-y-auto border-e border-border bg-sidebar md:flex md:w-72')}>
+        <div className={cn(column === 'people' ? 'flex' : 'hidden', 'theme-nav w-full shrink-0 flex-col overflow-y-auto border-e border-border md:flex md:w-72')}>
           <div className="sticky top-0 z-10 flex h-14 shrink-0 items-center bg-sidebar/95 px-5 backdrop-blur">
             <Logo />
           </div>

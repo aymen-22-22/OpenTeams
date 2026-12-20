@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "OpenTeams",
+    "name": "SDG Teams",
     "language": "Language",
     "theme": "Toggle theme",
     "search": "Search",
@@ -207,7 +207,7 @@
     "invalid": "Incorrect email or password.",
     "rateLimited": "Too many attempts. Try again in a few minutes.",
     "failed": "Could not sign in. Please try again.",
-    "tagline": "Your team, in one place.",
+    "tagline": "Building a secure digital future together.",
     "pitch": "Messages, files, tasks and calendar on your own servers: the end of overflowing inboxes.",
     "f1": "Real-time chat and team channels",
     "f2": "Kanban tasks with a chat for every task",
@@ -482,7 +482,7 @@
     "create": "Create an email address",
     "copy": "Copy address",
     "copied": "Address copied",
-    "hint": "Only members of this conversation can write to it, from their OpenTeams email address. Forward to it or add it in copy.",
+    "hint": "Only members of this conversation can write to it, from their SDG Teams email address. Forward to it or add it in copy.",
     "replace": "New address",
     "replaceWarning": "The current address will stop working immediately.",
     "replaceConfirm": "Replace address"
@@ -495,10 +495,10 @@
     "test": "Send a test",
     "testSent": "Test notification sent.",
     "state": {
-      "on": "On: you get an alert even when OpenTeams is closed (unless you are already in the app).",
-      "off": "Get an alert on this browser or phone, even when OpenTeams is closed.",
+      "on": "On: you get an alert even when SDG Teams is closed (unless you are already in the app).",
+      "off": "Get an alert on this browser or phone, even when SDG Teams is closed.",
       "denied": "Notifications are blocked for this site. Allow them in the browser settings, then come back here.",
-      "unsupported": "This browser cannot show notifications. On iPhone, first add OpenTeams to the home screen (Share → Add to Home Screen).",
+      "unsupported": "This browser cannot show notifications. On iPhone, first add SDG Teams to the home screen (Share → Add to Home Screen).",
       "unavailable": ""
     },
     "failed": "Could not turn on notifications on this device. Try again later."

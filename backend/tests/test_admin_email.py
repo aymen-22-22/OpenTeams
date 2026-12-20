@@ -234,7 +234,7 @@ async def test_branding_applies_to_emails(admin_client: AsyncClient) -> None:
     assert (
         "SDG Consulting" in preview["html"]
         and "#1d4ed8" in preview["html"]
-        and "#0F766E" not in preview["html"]
+        and "#0B2240" not in preview["html"]
     )
     assert "SDG · Alger" in preview["html"] and "SDG · Alger" in preview["text"]
     assert "via SDG Consulting" in preview["html"]
@@ -422,7 +422,7 @@ async def test_custom_html_is_used_with_escaped_values(admin_client: AsyncClient
     assert mail is not None
     assert "&lt;img src=x onerror=alert(1)&gt;" in mail.html and "<img src=x" not in mail.html
     assert (
-        "background:#0F766E" in mail.html and "/tasks/" in mail.html and "/preferences" in mail.html
+        "background:#0B2240" in mail.html and "/tasks/" in mail.html and "/preferences" in mail.html
     )
     assert "{{unknown}}" in mail.html  # unknown variables are left visible, not evaluated
     assert "<h1>" not in mail.text and "/preferences" in mail.text  # derived plain text, no tags

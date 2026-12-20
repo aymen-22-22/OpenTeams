@@ -118,7 +118,7 @@ test('blocked or unsupported browsers get an explanation instead of a button', a
 test('on a browser without the Push API (iPhone not installed)', async () => {
   mockApi(routes())
   await openPreferences()
-  expect(await screen.findByText(/ajoutez d'abord OpenTeams à l'écran d'accueil/)).toBeInTheDocument()
+  expect(await screen.findByText(/ajoutez d'abord SDG Teams à l'écran d'accueil/)).toBeInTheDocument()
 })
 
 test('push column per type, hidden when the server has no push keys', async () => {

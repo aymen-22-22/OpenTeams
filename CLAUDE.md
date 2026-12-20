@@ -143,7 +143,7 @@ Status of each item: **V1** = build first, **V2** = next, **V3** = later, **BACK
 ### 3.12 Languages and design (V1)
 
 - Languages: French, English, Arabic with full right-to-left support from day one. Use CSS logical properties (margin-inline, padding-inline, inset-inline, border-inline) everywhere; never left/right.
-- Light and dark mode. Calm professional look: neutral grays, one accent color (teal `#0F766E` by default, configurable), AI bubbles in a distinct purple tint.
+- Light and dark mode. Calm professional look: neutral grays, SDG Consulting brand (owner decision): Deep Navy `#0B2240` for the left panel and login, Cobalt `#0066FF` as the accent, Digital Cyan `#00D2FF` used once per screen at most, Plus Jakarta Sans for headings and Inter for text, square shapes, a 40×3 px cobalt bar under page titles, AI bubbles in a distinct purple tint.
 - Accessibility: real buttons/links/labels, visible focus, contrast 4.5:1, touch targets at least 44px, keyboard shortcuts.
 - Reference mockup: the approved main-screen mockup (people panel, tabs Chat / Son IA / Fichiers / Tâches, side panel with pins, file icons, task counts by status, reminders).
 

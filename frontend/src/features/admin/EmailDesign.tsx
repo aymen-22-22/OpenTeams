@@ -12,7 +12,7 @@ import {
 } from './emailApi'
 
 const LANGS: Lang[] = ['fr', 'en', 'ar']
-const DEFAULT_COLOR = '#0F766E'
+const DEFAULT_COLOR = '#0B2240'
 const PREVIEW_DELAY_MS = 350
 
 function AppearanceCard({ branding, onChange, saved }: { branding: Branding; onChange: (b: Branding) => void; saved: BrandingOut }) {
@@ -28,7 +28,7 @@ function AppearanceCard({ branding, onChange, saved }: { branding: Branding; onC
     <section className="card flex flex-col gap-4 p-5" aria-labelledby="appearance-title">
       <h3 id="appearance-title" className="flex items-center gap-2 font-semibold"><Palette className="size-5 text-accent" aria-hidden />{t('admin.design.appearance')}</h3>
       <label className={field}>{t('admin.design.name')}
-        <input value={branding.name} onChange={(e) => set({ name: e.target.value })} placeholder="OpenTeams" maxLength={120} className="field" dir="auto" />
+        <input value={branding.name} onChange={(e) => set({ name: e.target.value })} placeholder="SDG Teams" maxLength={120} className="field" dir="auto" />
       </label>
       <div className="flex flex-col gap-1.5">
         <label htmlFor="brand-color" className="text-sm font-medium">{t('admin.design.color')}</label>

@@ -1,7 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#0F766E"/>
-  <g transform="translate(96 96) scale(13.333)" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M4 15.5V6.5A2.5 2.5 0 0 1 6.5 4h7A2.5 2.5 0 0 1 16 6.5v5a2.5 2.5 0 0 1-2.5 2.5H8l-4 3.5"/>
-    <path d="M19.5 9.5h.5a1.5 1.5 0 0 1 1.5 1.5v9l-3-2.5H12a1.5 1.5 0 0 1-1.5-1.5v-.5" opacity="0.7"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="sdg consulting algérie">
+<title>sdg consulting algérie</title>
+<defs>
+<linearGradient id="hero" x1="0" y1="0" x2="1" y2="0.55"><stop offset="0" stop-color="#06296A"/><stop offset="0.22" stop-color="#03204A"/><stop offset="0.58" stop-color="#021835"/><stop offset="1" stop-color="#011632"/></linearGradient>
+<linearGradient id="navyg" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#0E2A52"/><stop offset="0.55" stop-color="#0B2240"/><stop offset="1" stop-color="#071A3D"/></linearGradient>
+<linearGradient id="cob" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1A75FF"/><stop offset="1" stop-color="#0052D6"/></linearGradient>
+<linearGradient id="mos" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0A6CFF"/><stop offset="1" stop-color="#0052D6"/></linearGradient>
+<linearGradient id="beam" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0066FF" stop-opacity="0.55"/><stop offset="0.55" stop-color="#0066FF" stop-opacity="0.12"/><stop offset="0.75" stop-color="#0066FF" stop-opacity="0"/></linearGradient>
+<linearGradient id="beam2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0066FF" stop-opacity="0.18"/><stop offset="0.6" stop-color="#0066FF" stop-opacity="0"/></linearGradient>
+<pattern id="patw" width="48" height="48" patternUnits="userSpaceOnUse"><path transform="translate(12 12) scale(0.2857)" fill="#FFFFFF" fill-opacity="0.05" fill-rule="evenodd" d="M0 0 H72 V48 H48 V72 H0 Z M24 24 H48 V48 H24 Z"/></pattern>
+<pattern id="patn" width="48" height="48" patternUnits="userSpaceOnUse"><path transform="translate(12 12) scale(0.2857)" fill="#0B2240" fill-opacity="0.07" fill-rule="evenodd" d="M0 0 H72 V48 H48 V72 H0 Z M24 24 H48 V48 H24 Z"/></pattern>
+</defs>
+<rect width="64" height="64" rx="14" fill="#0B2240"/><g transform="translate(13 13) scale(0.45238)"><path fill="#FFFFFF" fill-rule="evenodd" d="M0 0 H72 V48 H48 V72 H0 Z M24 24 H48 V48 H24 Z"/><rect x="60" y="60" width="24" height="24" fill="#0066FF"/></g>
 </svg>

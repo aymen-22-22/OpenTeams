@@ -1,7 +1,7 @@
 import { cn } from '@/lib/utils'
 
 /** Calm, readable colours for initials (white text passes AA on each). */
-const COLORS = ['bg-teal-700', 'bg-sky-700', 'bg-indigo-600', 'bg-violet-700', 'bg-rose-700', 'bg-amber-700', 'bg-emerald-700', 'bg-slate-600']
+const COLORS = ['bg-blue-700', 'bg-sky-700', 'bg-indigo-600', 'bg-violet-700', 'bg-rose-700', 'bg-amber-700', 'bg-emerald-700', 'bg-slate-600']
 const DOT = { online: 'bg-green-500', away: 'bg-amber-500', offline: 'bg-neutral-400' } as const
 const SIZES = { xs: 'size-6 text-[10px]', sm: 'size-8 text-xs', md: 'size-9 text-sm', lg: 'size-11 text-base' } as const
 
